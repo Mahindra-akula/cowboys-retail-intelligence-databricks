@@ -1,0 +1,76 @@
+resources:
+  jobs:
+    sellout_weekly_pipeline:
+      name: "CPG Sell-Out Weekly Pipeline"
+
+      # Monday 8:00 AM Eastern — target completion by 8:45 AM
+      schedule:
+        quartz_cron_expression: "0 0 8 ? * MON"
+        timezone_id: "America/New_York"
+
+      email_notifications:
+        on_failure:
+          - igotu9999@gmail.com
+        on_success: []
+
+      tags:
+        project: cowboys
+        domain: cpg_sellout
+        cadence: weekly
+
+      # Serverless — NO job_clusters block, NO environments block (Free Edition)
+
+      tasks:
+        - task_key: "02_create_tables"
+          notebook_task:
+            notebook_path: ../../src/notebooks/02_create_tables.py
+          timeout_seconds: 300
+
+        - task_key: "01_ingest_bronze"
+          depends_on:
+            - task_key: "02_create_tables"
+          notebook_task:
+            notebook_path: ../../src/notebooks/01_ingest_bronze.py
+          timeout_seconds: 900
+
+        - task_key: "02_data_quality"
+          depends_on:
+            - task_key: "01_ingest_bronze"
+          notebook_task:
+            notebook_path: ../../src/notebooks/02_data_quality.py
+          timeout_seconds: 600
+
+        - task_key: "03_normalize_silver"
+          depends_on:
+            - task_key: "02_data_quality"
+          notebook_task:
+            notebook_path: ../../src/notebooks/03_normalize_silver.py
+          timeout_seconds: 900
+
+        - task_key: "04_missing_file_fallback"
+          depends_on:
+            - task_key: "03_normalize_silver"
+          notebook_task:
+            notebook_path: ../../src/notebooks/04_missing_file_fallback.py
+          timeout_seconds: 300
+
+        - task_key: "05_build_gold"
+          depends_on:
+            - task_key: "04_missing_file_fallback"
+          notebook_task:
+            notebook_path: ../../src/notebooks/05_build_gold.py
+          timeout_seconds: 600
+
+        - task_key: "06_audit_snapshot"
+          depends_on:
+            - task_key: "05_build_gold"
+          notebook_task:
+            notebook_path: ../../src/notebooks/06_audit_snapshot.py
+          timeout_seconds: 300
+
+        - task_key: "07_publish_views"
+          depends_on:
+            - task_key: "06_audit_snapshot"
+          notebook_task:
+            notebook_path: ../../src/notebooks/07_publish_views.py
+          timeout_seconds: 300

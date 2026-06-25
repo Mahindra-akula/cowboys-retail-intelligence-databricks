@@ -1,0 +1,22 @@
+# Azurite local emulator
+AzuriteConfig
+__azurite_db_table__.json
+__azurite_db_blob__.json
+__azurite_db_queue__.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Databricks
+.databricks/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

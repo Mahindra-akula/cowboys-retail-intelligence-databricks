@@ -1,0 +1,24 @@
+bundle:
+  name: cowboys
+
+variables:
+  catalog:
+    description: Unity Catalog for this project
+    default: cowboys
+
+include:
+  - resources/**/*.yml    # recursive — picks up resources/jobs/ and resources/pipelines/
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-eaeac0c1-f644.cloud.databricks.com
+      profile: DEFAULT
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-eaeac0c1-f644.cloud.databricks.com
+      profile: DEFAULT
